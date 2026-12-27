@@ -208,19 +208,8 @@ Broker công cộng `broker.hivemq.com`, cổng 1883. Mọi topic nằm dưới 
 3. Trong Node-RED, cài `node-red-dashboard`, vào menu `Import`, chọn file flow trong thư mục `node-red/`, bấm `Deploy`.
 4. Mở Dashboard tại `http://<địa chỉ máy chạy Node-RED>:1880/ui`.
 
-## Cấu trúc repo
-
-```
-pet-feeder/
-├── README.md
-├── platformio.ini
-├── src/
-│   └── main.cpp
-├── node-red/        # flow xuất ra dạng JSON
-├── hardware/        # file KiCad, sơ đồ nguyên lý
-└── images/
-```
-
+## DEMO
+https://drive.google.com/drive/u/1/folders/1hQs39wr-dPfIwRMk4EUagoKQ4jURZCwe
 
 ## Tài liệu tham khảo
 
