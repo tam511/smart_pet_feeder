@@ -209,7 +209,7 @@ Broker công cộng `broker.hivemq.com`, cổng 1883. Mọi topic nằm dưới 
 4. Mở Dashboard tại `http://<địa chỉ máy chạy Node-RED>:1880/ui`.
 
 ## DEMO
-https://drive.google.com/drive/u/1/folders/1hQs39wr-dPfIwRMk4EUagoKQ4jURZCwe
+[https://drive.google.com/drive/u/1/folders/1hQs39wr-dPfIwRMk4EUagoKQ4jURZCwe](https://drive.google.com/drive/folders/1hQs39wr-dPfIwRMk4EUagoKQ4jURZCwe?usp=sharing)
 
 ## Tài liệu tham khảo
 
