@@ -92,85 +92,57 @@ Mục tiêu của đề tài là xây dựng một hệ thống IoT hoàn chỉn
 
 ## Sơ đồ khối
 
-```mermaid
-flowchart LR
-    subgraph IN["Đầu vào"]
-        US["HC-SR04<br/>(phát hiện thú cưng lại gần)"]
-        DHT["DHT11<br/>(nhiệt độ, độ ẩm)"]
-        BTN["Nút nhấn<br/>(cho ăn thủ công)"]
-    end
-
-    subgraph MCU["Vi điều khiển"]
-        ESP["ESP32 DevKit<br/>(Wi-Fi + MQTT client)"]
-    end
-
-    subgraph OUT["Đầu ra / Bộ thực thi"]
-        SERVO["Servo SG90<br/>(cửa xả thức ăn)"]
-        LCD["LCD 1602 I2C"]
-        LED["LED"]
-        BUZ["Buzzer"]
-    end
-
-    subgraph NET["Mạng & Giám sát"]
-        BROKER[("MQTT Broker<br/>online")]
-        NR["Node-RED<br/>+ Dashboard"]
-        USER["Máy tính /<br/>Điện thoại"]
-    end
-
-    PWR["Pin 18650 + Buck 5V"] -.cấp nguồn.-> ESP
-
-    US --> ESP
-    DHT --> ESP
-    BTN --> ESP
-    ESP --> SERVO
-    ESP --> LCD
-    ESP --> LED
-    ESP --> BUZ
-    ESP <-->|"Wi-Fi · MQTT"| BROKER
-    BROKER <-->|"MQTT"| NR
-    NR <--> USER
-```
+<img width="1679" height="817" alt="image" src="https://github.com/user-attachments/assets/dc0584f6-2eee-4c23-b49a-4f5d4ceff9f5" />
 
 ## Sơ đồ mạch
 
-<!--
-Thêm ảnh sơ đồ nguyên lý KiCad mới (đã bỏ Loadcell/HX711 và PIR, thêm DHT11) vào thư mục images/ rồi bỏ comment các dòng dưới.
+Sơ đồ nguyên lý được vẽ bằng KiCad, chia thành 5 khối chức năng.
 
-<p align="center">
-  <img width="480" alt="Khối cảm biến" src="images/khoi_cam_bien.png" /><br>
-  <img width="480" alt="Khối servo" src="images/khoi_servo.png" /><br>
-  <img width="480" alt="Khối ngoại vi" src="images/khoi_ngoai_vi.png" /><br>
-  <img width="480" alt="Khối vi điều khiển" src="images/khoi_vi_dieu_khien.png" />
-</p>
--->
+**Khối nguồn:** pin sạc 18650 qua đầu nối 2 chân, công tắc nguồn SPDT, rồi mạch giảm áp Buck 5V 3A tạo ra đường +5V cấp cho ESP32 (chân VIN), servo, LCD và HC-SR04. Các GND nối chung.
+
+<img width="562" height="274" alt="image" src="https://github.com/user-attachments/assets/ebc78e0e-b40d-4b7d-9229-59d7c6d6646e" />
+<img width="703" height="432" alt="image" src="https://github.com/user-attachments/assets/935aca29-5a2b-4377-bdca-8230eb63fc2f" />
+<img width="788" height="435" alt="image" src="https://github.com/user-attachments/assets/d4015c42-814a-4470-9eb3-4bc4965c16b8" />
+<img width="537" height="543" alt="image" src="https://github.com/user-attachments/assets/bb660481-d684-4fde-8ce1-4c8e6d21ac07" />
+<img width="478" height="416" alt="image" src="https://github.com/user-attachments/assets/0727068e-79cb-46c4-8f81-88491315b7df" />
+
+
+
+
+
 
 ### Bảng đấu nối chân ESP32
 
 | Linh kiện | Chân linh kiện | Chân ESP32 / Nguồn | Ghi chú |
 | :--- | :--- | :--- | :--- |
+| Mạch Buck 5V 3A | OUT+ / OUT- | +5V (chân VIN) / GND | Nguồn chung cho toàn mạch |
 | Servo SG90 | SIG | GPIO18 | VCC 5V, GND chung |
 | LCD 1602 I2C | SDA / SCL | GPIO21 / GPIO22 | VCC 5V, địa chỉ I2C `0x27` |
 | HC-SR04 | TRIG | GPIO5 | VCC 5V |
 | HC-SR04 | ECHO | GPIO19 | Qua cầu phân áp: điện trở 1kΩ nối tiếp, 2kΩ xuống GND (ECHO ra 5V, ESP32 chỉ chịu 3,3V) |
-| DHT11 | DATA | GPIO27 | VCC 3V3; loại 4 chân rời cần điện trở kéo lên 10kΩ |
+| DHT11 | DATA | GPIO27 | VCC 3V3, GND chung |
 | Buzzer 5V | + | GPIO26 | Chân còn lại nối GND |
-| LED + điện trở 220Ω | Anode / Cathode | GPIO25 / GND | |
+| LED + điện trở 220Ω | Anode / Cathode | GPIO25 / GND | Điện trở nối tiếp với LED |
 | Nút nhấn | 1 chân | GPIO14 | Chân còn lại nối GND, dùng điện trở kéo lên nội bộ |
-| Tụ 470µF | | Gần chân nguồn servo | Giảm sụt áp khi servo khởi động |
+| Tụ 470µF | + / - | +5V / GND | Đặt gần servo, giảm sụt áp khi servo khởi động |
 
 ## Danh mục linh kiện phần cứng
 
 | STT | Tên linh kiện | Hình ảnh thực tế |
 | :---: | :--- | :---: |
 | **1** | **ESP32 DevKit** | <img width="120" alt="image" src="https://github.com/user-attachments/assets/3d41a465-229d-4b1f-a2c9-38631093aaf4" /> |
-| **2** | **Mạch giảm áp Buck** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/47093302-760d-4f8f-bac1-15169fb40562" /> |
-| **3** | **Cảm biến siêu âm HC-SR04** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/6d18c600-7f42-4e59-bc5b-86571dca4631" /> |
-| **4** | **Cảm biến nhiệt độ - độ ẩm DHT11** | *(thêm ảnh thực tế)* |
-| **5** | **Động cơ Servo SG90** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/6586d334-b5c8-4d44-88bf-217b7b600114" /> |
-| **6** | **Màn hình LCD 1602 (I2C)** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/74a7357c-eced-4e86-b988-736844887be6" /> |
-| **7** | **Còi Buzzer 5V** | <img width="80" alt="image" src="https://github.com/user-attachments/assets/3f54940f-8488-45d7-af0d-4d472233ed49" /> |
-| **8** | **Đèn LED báo hiệu** | <img width="60" alt="image" src="https://github.com/user-attachments/assets/6519795e-31e8-44f3-b68e-14f9674c8e08" /> |
-| **9** | **Nút nhấn (Push Button)** | <img width="80" alt="image" src="https://github.com/user-attachments/assets/ce5f977e-5aac-4d4a-852a-8e6d98bb66f1" /> |
+| **2** | **Pin sạc 18650 và đầu nối 2 chân** | *(thêm ảnh thực tế)* |
+| **3** | **Công tắc nguồn SPDT** | *(thêm ảnh thực tế)* |
+| **4** | **Mạch giảm áp Buck 5V 3A** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/47093302-760d-4f8f-bac1-15169fb40562" /> |
+| **5** | **Cảm biến siêu âm HC-SR04** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/6d18c600-7f42-4e59-bc5b-86571dca4631" /> |
+| **6** | **Cảm biến nhiệt độ - độ ẩm DHT11** | <img width="100" alt="DHT11" src="images/dht11.png" /> |
+| **7** | **Động cơ Servo SG90** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/6586d334-b5c8-4d44-88bf-217b7b600114" /> |
+| **8** | **Màn hình LCD 1602 (I2C)** | <img width="100" alt="image" src="https://github.com/user-attachments/assets/74a7357c-eced-4e86-b988-736844887be6" /> |
+| **9** | **Còi Buzzer 5V** | <img width="80" alt="image" src="https://github.com/user-attachments/assets/3f54940f-8488-45d7-af0d-4d472233ed49" /> |
+| **10** | **Đèn LED báo hiệu** | <img width="60" alt="image" src="https://github.com/user-attachments/assets/6519795e-31e8-44f3-b68e-14f9674c8e08" /> |
+| **11** | **Nút nhấn (Push Button)** | <img width="80" alt="image" src="https://github.com/user-attachments/assets/ce5f977e-5aac-4d4a-852a-8e6d98bb66f1" /> |
+| **12** | **Tụ hóa 470µF và điện trở (220Ω, 1kΩ, 2kΩ)** | <img width="62" height="67" alt="image" src="https://github.com/user-attachments/assets/c7965536-db02-4a79-b98a-dba4293ef76d" />
+ |
 
 ## Chức năng chi tiết từng linh kiện phần cứng
 
@@ -179,29 +151,40 @@ Trong hệ thống máy cho ăn thông minh, mỗi linh kiện đảm nhận m�
 * **1. ESP32 DevKit (Vi điều khiển trung tâm)**
   * **Chức năng:** Là "bộ não" của toàn bộ hệ thống. ESP32 thu thập dữ liệu từ các cảm biến (siêu âm, DHT11) và nút nhấn, xử lý logic điều khiển các ngoại vi (Servo, LCD, Buzzer, LED) và duy trì kết nối Wi-Fi để truyền/nhận dữ liệu thời gian thực với MQTT Broker và Node-RED Dashboard.
 
-* **2. Mạch giảm áp Buck (DC-DC)**
-  * **Chức năng:** Chuyển đổi và ổn định điện áp từ nguồn pin sạc (18650) xuống mức điện áp chuẩn 5V, cung cấp nguồn điện an toàn, ổn định cho động cơ Servo, cảm biến siêu âm, màn hình LCD và các module phụ trợ hoạt động mà không bị sụt áp.
+* **2. Pin sạc 18650 và đầu nối**
+  * **Chức năng:** Là nguồn điện di động của hệ thống, cho phép máy hoạt động độc lập không cần cắm điện lưới. Pin được nối vào mạch qua đầu nối 2 chân.
 
-* **3. Cảm biến siêu âm HC-SR04**
+* **3. Công tắc nguồn SPDT**
+  * **Chức năng:** Đóng/ngắt nguồn điện từ pin tới mạch giảm áp, giúp bật tắt toàn bộ thiết bị bằng tay.
+
+* **4. Mạch giảm áp Buck 5V 3A (DC-DC)**
+  * **Chức năng:** Chuyển đổi và ổn định điện áp từ pin sạc xuống mức chuẩn 5V (tối đa 3A), cấp nguồn an toàn, ổn định cho ESP32, động cơ Servo, cảm biến siêu âm và màn hình LCD hoạt động mà không bị sụt áp.
+
+* **5. Cảm biến siêu âm HC-SR04**
   * **Chức năng:** Đo khoảng cách từ cảm biến tới vật phía trước bằng sóng siêu âm. Khi có thú cưng tiến lại gần hơn ngưỡng cài đặt (mặc định 30 cm), hệ thống ghi nhận sự hiện diện, hiển thị `phat hien meo` trên LCD và gửi sự kiện lên Dashboard. Khác với cảm biến chuyển động PIR, siêu âm phát hiện được mọi vật thể trong vùng đo, kể cả khi vật đứng yên.
 
-* **4. Cảm biến nhiệt độ - độ ẩm DHT11**
+* **6. Cảm biến nhiệt độ - độ ẩm DHT11**
   * **Chức năng:** Đo nhiệt độ và độ ẩm không khí tại vị trí đặt máy. Dữ liệu được hiển thị trên LCD và gửi lên Dashboard dưới dạng đồng hồ và biểu đồ lịch sử, giúp chủ nhà theo dõi điều kiện bảo quản thức ăn và môi trường của thú cưng.
 
-* **5. Động cơ Servo SG90**
+* **7. Động cơ Servo SG90**
   * **Chức năng:** Đóng vai trò là cơ cấu chấp hành chính. Nhận tín hiệu xung PWM từ ESP32 để xoay trục từ 0° lên 90°, mở cửa xả thức ăn từ thùng chứa xuống bát trong khoảng thời gian xác định, sau đó đóng lại.
 
-* **6. Màn hình LCD 1602 (giao tiếp I2C)**
+* **8. Màn hình LCD 1602 (giao tiếp I2C)**
   * **Chức năng:** Hiển thị trực quan các thông tin vận hành tại chỗ: thời gian đếm ngược đến lần cho ăn kế tiếp, trạng thái `feeding` hoặc `phat hien meo`, nhiệt độ và độ ẩm, tình trạng kết nối MQTT. Giúp người dùng theo dõi trực tiếp khi đứng cạnh thiết bị.
 
-* **7. Còi Buzzer 5V**
+* **9. Còi Buzzer 5V**
   * **Chức năng:** Phát ra tín hiệu âm thanh tại chỗ trong suốt thời gian cấp thức ăn, báo hiệu cho người dùng và thú cưng biết đang đến bữa ăn.
 
-* **8. Đèn LED báo hiệu**
+* **10. Đèn LED báo hiệu**
   * **Chức năng:** Cung cấp tín hiệu trực quan bằng ánh sáng, sáng lên trong suốt thời gian máy thực hiện cấp thức ăn.
 
-* **9. Nút nhấn (Push Button)**
+* **11. Nút nhấn (Push Button)**
   * **Chức năng:** Cho phép người dùng chủ động thao tác thủ công ngay trên thiết bị (bấm để kích hoạt nhanh lệnh cho ăn ngay lập tức) mà không cần phụ thuộc vào điện thoại hay giao diện máy tính.
+
+* **12. Tụ hóa 470µF và các điện trở**
+  * **Tụ 470µF:** đặt song song nguồn 5V của servo, hấp thụ xung dòng khi servo khởi động để tránh sụt áp làm ESP32 khởi động lại.
+  * **Điện trở 1kΩ + 2kΩ:** cầu phân áp cho chân ECHO của HC-SR04, hạ mức 5V xuống khoảng 3,3V để bảo vệ chân GPIO của ESP32.
+  * **Điện trở 220Ω:** hạn dòng cho đèn LED.
 
 ## Thiết kế giao tiếp MQTT
 
@@ -237,6 +220,7 @@ pet-feeder/
 ├── hardware/        # file KiCad, sơ đồ nguyên lý
 └── images/
 ```
+
 
 ## Tài liệu tham khảo
 
