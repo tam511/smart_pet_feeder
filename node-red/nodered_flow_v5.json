@@ -1,0 +1,802 @@
+[
+  {
+    "id": "pf_tab",
+    "type": "tab",
+    "label": "Pet Feeder",
+    "disabled": false,
+    "info": "Topic dung chu co dinh petfeeder/tam01/... (doi tam01 neu DEVICE_ID trong main.cpp khac)."
+  },
+  {
+    "id": "pf_broker",
+    "type": "mqtt-broker",
+    "name": "HiveMQ public",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": ""
+  },
+  {
+    "id": "pf_uitab",
+    "type": "ui_tab",
+    "name": "Pet Feeder",
+    "icon": "dashboard",
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "pf_g_ctrl",
+    "type": "ui_group",
+    "name": "Điều khiển",
+    "tab": "pf_uitab",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "pf_g_stat",
+    "type": "ui_group",
+    "name": "Trạng thái",
+    "tab": "pf_uitab",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "pf_g_hist",
+    "type": "ui_group",
+    "name": "Lịch sử cho ăn",
+    "tab": "pf_uitab",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "pf_btn_feed",
+    "type": "ui_button",
+    "z": "pf_tab",
+    "name": "Cho ăn ngay",
+    "group": "pf_g_ctrl",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "passthru": false,
+    "label": "🍽️ Cho ăn ngay",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "{\"source\":\"dashboard\"}",
+    "payloadType": "json",
+    "topic": "topic",
+    "topicType": "msg",
+    "x": 160,
+    "y": 60,
+    "wires": [
+      [
+        "pf_out_feed"
+      ]
+    ]
+  },
+  {
+    "id": "pf_out_feed",
+    "type": "mqtt out",
+    "z": "pf_tab",
+    "name": "cmd/feed",
+    "topic": "petfeeder/tam01/cmd/feed",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "pf_broker",
+    "x": 460,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "pf_sw_auto",
+    "type": "ui_switch",
+    "z": "pf_tab",
+    "name": "Chế độ tự động",
+    "label": "Tự động cho ăn",
+    "tooltip": "",
+    "group": "pf_g_ctrl",
+    "order": 2,
+    "width": "0",
+    "height": "0",
+    "passthru": false,
+    "decouple": "false",
+    "topic": "auto",
+    "topicType": "str",
+    "style": "",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "animate": true,
+    "className": "",
+    "x": 160,
+    "y": 120,
+    "wires": [
+      [
+        "pf_fn_cfg"
+      ]
+    ]
+  },
+  {
+    "id": "pf_num_int",
+    "type": "ui_numeric",
+    "z": "pf_tab",
+    "name": "Chu kỳ",
+    "label": "Chu kỳ cho ăn (phút)",
+    "tooltip": "",
+    "group": "pf_g_ctrl",
+    "order": 3,
+    "width": "0",
+    "height": "0",
+    "wrap": false,
+    "passthru": false,
+    "topic": "interval_min",
+    "topicType": "str",
+    "format": "{{value}}",
+    "min": 1,
+    "max": 1440,
+    "step": 1,
+    "className": "",
+    "x": 160,
+    "y": 180,
+    "wires": [
+      [
+        "pf_fn_cfg"
+      ]
+    ]
+  },
+  {
+    "id": "pf_num_open",
+    "type": "ui_numeric",
+    "z": "pf_tab",
+    "name": "Thời gian mở",
+    "label": "Thời gian mở cửa hạt (ms)",
+    "tooltip": "",
+    "group": "pf_g_ctrl",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "wrap": false,
+    "passthru": false,
+    "topic": "open_ms",
+    "topicType": "str",
+    "format": "{{value}}",
+    "min": 200,
+    "max": 10000,
+    "step": 100,
+    "className": "",
+    "x": 170,
+    "y": 240,
+    "wires": [
+      [
+        "pf_fn_cfg"
+      ]
+    ]
+  },
+  {
+    "id": "pf_fn_cfg",
+    "type": "function",
+    "z": "pf_tab",
+    "name": "Đóng gói cấu hình",
+    "func": "// msg.topic = tên khóa (auto / interval_min / open_ms), msg.payload = giá trị\nreturn { payload: { [msg.topic]: msg.payload } };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 180,
+    "wires": [
+      [
+        "pf_out_cfg"
+      ]
+    ]
+  },
+  {
+    "id": "pf_out_cfg",
+    "type": "mqtt out",
+    "z": "pf_tab",
+    "name": "cmd/config",
+    "topic": "petfeeder/tam01/cmd/config",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "pf_broker",
+    "x": 620,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "pf_in_status",
+    "type": "mqtt in",
+    "z": "pf_tab",
+    "name": "status",
+    "topic": "petfeeder/tam01/status",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "pf_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 340,
+    "wires": [
+      [
+        "pf_fn_status"
+      ]
+    ]
+  },
+  {
+    "id": "pf_fn_status",
+    "type": "function",
+    "z": "pf_tab",
+    "name": "Tách trạng thái",
+    "func": "const s = msg.payload;\nif (!s || typeof s !== 'object') return null;\nconst state = s.state === 'feeding' ? '🍽️ Đang cho ăn' : '⏳ Chờ';\nconst next = (s.auto && s.next_feed_s >= 0) ? s.next_feed_s + ' s' : 'Tắt (cho ăn thủ công)';\nconst cat = s.cat ? '🐱 Có mèo!' : 'Không có';\nconst total = String(s.count);\nconst dist = (s.dist_cm >= 0) ? s.dist_cm + ' cm' : 'Ngoài tầm đo';\nreturn [{ payload: state }, { payload: next }, { payload: cat }, { payload: total }, { payload: dist }, { payload: s }];",
+    "outputs": 6,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 340,
+    "wires": [
+      [
+        "pf_txt_state"
+      ],
+      [
+        "pf_txt_next"
+      ],
+      [
+        "pf_txt_cat"
+      ],
+      [
+        "pf_txt_total"
+      ],
+      [
+        "pf_txt_dist"
+      ],
+      [
+        "pf_fn_dht"
+      ]
+    ]
+  },
+  {
+    "id": "pf_txt_state",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Trạng thái",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 580,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_next",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 2,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Lần cho ăn kế tiếp sau",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 590,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_cat",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 3,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Cảm biến HC-SR04",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 580,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_total",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Tổng số lần (từ khi bật máy)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 600,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "pf_in_online",
+    "type": "mqtt in",
+    "z": "pf_tab",
+    "name": "online",
+    "topic": "petfeeder/tam01/online",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "pf_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 400,
+    "wires": [
+      [
+        "pf_txt_online"
+      ]
+    ]
+  },
+  {
+    "id": "pf_txt_online",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 5,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Thiết bị",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 340,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "pf_in_feed",
+    "type": "mqtt in",
+    "z": "pf_tab",
+    "name": "event/feed",
+    "topic": "petfeeder/tam01/event/feed",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "pf_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 500,
+    "wires": [
+      [
+        "pf_fn_hist"
+      ]
+    ]
+  },
+  {
+    "id": "pf_fn_hist",
+    "type": "function",
+    "z": "pf_tab",
+    "name": "Ghi lịch sử",
+    "func": "const p = msg.payload || {};\nconst now = new Date();\nconst d = now.toLocaleDateString('vi-VN', { timeZone: 'Asia/Bangkok' });\nconst t = now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Bangkok' });\nconst names = { auto: 'Tự động', button: 'Nút bấm', dashboard: 'Dashboard' };\n\n// lịch sử 20 lần gần nhất\nlet h = flow.get('history') || [];\nh.unshift(t + ' ' + d + ' — ' + (names[p.source] || p.source));\nh = h.slice(0, 20);\nflow.set('history', h);\n\n// đếm số lần trong ngày\nlet c = flow.get('cnt') || { d: '', n: 0 };\nif (c.d !== d) c = { d: d, n: 0 };\nc.n++;\nflow.set('cnt', c);\n\nreturn [\n  { payload: h },\n  { payload: String(c.n) },\n  { payload: t + ' ' + d }\n];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 500,
+    "wires": [
+      [
+        "pf_tpl_hist"
+      ],
+      [
+        "pf_txt_today"
+      ],
+      [
+        "pf_txt_last"
+      ]
+    ]
+  },
+  {
+    "id": "pf_tpl_hist",
+    "type": "ui_template",
+    "z": "pf_tab",
+    "group": "pf_g_hist",
+    "name": "Danh sách lịch sử",
+    "order": 3,
+    "width": "6",
+    "height": "6",
+    "format": "<div ng-repeat=\"l in msg.payload track by $index\">{{l}}</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 580,
+    "y": 460,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pf_txt_today",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_hist",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Số lần cho ăn hôm nay",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 590,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_last",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_hist",
+    "order": 2,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Lần cho ăn gần nhất",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 580,
+    "y": 540,
+    "wires": []
+  },
+  {
+    "id": "pf_in_cat",
+    "type": "mqtt in",
+    "z": "pf_tab",
+    "name": "event/cat",
+    "topic": "petfeeder/tam01/event/cat",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "pf_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 620,
+    "wires": [
+      [
+        "pf_fn_cat"
+      ]
+    ]
+  },
+  {
+    "id": "pf_fn_cat",
+    "type": "function",
+    "z": "pf_tab",
+    "name": "Mèo lại gần?",
+    "func": "// chỉ báo khi cảm biến chuyển sang 'có vật gần'\nif (msg.payload && msg.payload.detected === true) {\n  const t = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Bangkok' });\n  return [\n    { payload: '🐱 Phát hiện mèo!', topic: 'Pet Feeder' },\n    { payload: t }\n  ];\n}\nreturn null;",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 620,
+    "wires": [
+      [
+        "pf_toast"
+      ],
+      [
+        "pf_txt_lastcat"
+      ]
+    ]
+  },
+  {
+    "id": "pf_toast",
+    "type": "ui_toast",
+    "z": "pf_tab",
+    "position": "top right",
+    "displayTime": "4",
+    "highlight": "",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "",
+    "name": "Thông báo mèo",
+    "x": 560,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_lastcat",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_hist",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Phát hiện mèo gần nhất",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 590,
+    "y": 640,
+    "wires": []
+  },
+  {
+    "id": "pf_txt_dist",
+    "type": "ui_text",
+    "z": "pf_tab",
+    "group": "pf_g_stat",
+    "order": 6,
+    "width": "0",
+    "height": "0",
+    "name": "",
+    "label": "Khoảng cách đo được",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "x": 590,
+    "y": 460,
+    "wires": []
+  },
+  {
+    "id": "pf_num_det",
+    "type": "ui_numeric",
+    "z": "pf_tab",
+    "name": "Ngưỡng phát hiện",
+    "label": "Ngưỡng phát hiện (cm)",
+    "tooltip": "",
+    "group": "pf_g_ctrl",
+    "order": 5,
+    "width": "0",
+    "height": "0",
+    "wrap": false,
+    "passthru": false,
+    "topic": "detect_cm",
+    "topicType": "str",
+    "format": "{{value}}",
+    "min": 5,
+    "max": 200,
+    "step": 5,
+    "className": "",
+    "x": 170,
+    "y": 300,
+    "wires": [
+      [
+        "pf_fn_cfg"
+      ]
+    ]
+  },
+  {
+    "id": "pf_g_env",
+    "type": "ui_group",
+    "name": "Môi trường (DHT11)",
+    "tab": "pf_uitab",
+    "order": 4,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "pf_fn_dht",
+    "type": "function",
+    "z": "pf_tab",
+    "name": "Tách nhiệt độ / độ ẩm",
+    "func": "const s = msg.payload;\nif (typeof s.temp !== 'number' || typeof s.hum !== 'number') return [null, null, null];\nconst t = Math.round(s.temp * 10) / 10;\nconst h = Math.round(s.hum * 10) / 10;\nconst now = Date.now();\nconst last = context.get('last') || 0;\nlet chart = null;\nif (now - last >= 10000) {            // biểu đồ: 10 giây / điểm\n  context.set('last', now);\n  chart = [\n    { topic: 'Nhiệt độ (°C)', payload: t },\n    { topic: 'Độ ẩm (%)', payload: h }\n  ];\n}\nreturn [{ payload: t }, { payload: h }, chart];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 580,
+    "y": 380,
+    "wires": [
+      [
+        "pf_g_temp"
+      ],
+      [
+        "pf_g_hum"
+      ],
+      [
+        "pf_chart"
+      ]
+    ]
+  },
+  {
+    "id": "pf_g_temp",
+    "type": "ui_gauge",
+    "z": "pf_tab",
+    "name": "Nhiệt độ",
+    "group": "pf_g_env",
+    "order": 1,
+    "width": "3",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Nhiệt độ",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "diff": false,
+    "className": "",
+    "x": 820,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "pf_g_hum",
+    "type": "ui_gauge",
+    "z": "pf_tab",
+    "name": "Độ ẩm",
+    "group": "pf_g_env",
+    "order": 2,
+    "width": "3",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Độ ẩm",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#ca3838",
+      "#e6e600",
+      "#00b500"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "diff": false,
+    "className": "",
+    "x": 810,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "pf_chart",
+    "type": "ui_chart",
+    "z": "pf_tab",
+    "name": "Lịch sử nhiệt độ / độ ẩm",
+    "group": "pf_g_env",
+    "order": 3,
+    "width": "6",
+    "height": "5",
+    "label": "Lịch sử nhiệt độ và độ ẩm",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Chưa có dữ liệu",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": "1",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#1f77b4",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 850,
+    "y": 430,
+    "wires": [
+      []
+    ]
+  }
+]
